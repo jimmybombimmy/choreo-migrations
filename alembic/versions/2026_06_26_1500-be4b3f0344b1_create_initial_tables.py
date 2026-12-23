@@ -54,7 +54,7 @@ def upgrade() -> None:
         Column(
             "task_list_id",
             UUID(as_uuid=True),
-            ForeignKey("task_lists.id", name="fk_tasks_task_list"),
+            ForeignKey("task_lists.id", ondelete="CASCADE", name="fk_tasks_task_list"),
         ),
         Column("created_at", TIMESTAMP, server_default=func.now(), nullable=False),
         Column("last_completed_at", TIMESTAMP),
