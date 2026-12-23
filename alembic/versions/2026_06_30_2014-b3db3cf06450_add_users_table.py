@@ -35,10 +35,20 @@ invitation_status = Enum(
 
 utlm_roles = Enum(
     "VIEWER",
+    "USER",
     "EDITOR",
     "ADMIN",
     "SUPERADMIN",
     name="utlm_roles",
+)
+
+ucm_roles = Enum(
+    "VIEWER",
+    "USER",
+    "EDITOR",
+    "ADMIN",
+    "SUPERADMIN",
+    name="ucm_roles",
 )
 
 
@@ -91,18 +101,28 @@ def upgrade() -> None:
         Column("updated_at", TIMESTAMP),
     )
 
-    op.add_column(
-        "collections",
+    op.create_table(
+        "user_collection_memberships",
         Column(
             "user_id",
             UUID(as_uuid=True),
-            ForeignKey(
-                "users.id",
-                ondelete="CASCADE",
-                name="fk_collections_user",
-            ),
-            nullable=False,
+            ForeignKey("users.id", ondelete="CASCADE", name="fk_ucm_user"),
+            primary_key=True,
         ),
+        Column(
+            "collection_id",
+            UUID(as_uuid=True),
+            ForeignKey("collections.id", ondelete="CASCADE", name="fk_ucm_collecton"),
+            primary_key=True,
+        ),
+        Column(
+            "role",
+            ucm_roles,
+            nullable=False,
+            server_default="VIEWER",
+        ),
+        Column("created_at", TIMESTAMP, server_default=func.now(), nullable=False),
+        Column("updated_at", TIMESTAMP),
     )
 
     op.create_table(
@@ -193,10 +213,10 @@ def downgrade() -> None:
 
     op.drop_table("collection_task_list_memberships")
     op.drop_table("user_task_list_memberships")
-
-    op.drop_column("collections", "user_id")
+    op.drop_table("user_collection_memberships")
 
     op.drop_table("users")
 
     utlm_roles.drop(op.get_bind(), checkfirst=True)
+    ucm_roles.drop(op.get_bind(), checkfirst=True)
     invitation_status.drop(op.get_bind(), checkfirst=True)
