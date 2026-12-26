@@ -71,8 +71,8 @@ def upgrade() -> None:
         "users",
         Column("id", UUID(as_uuid=True), primary_key=True),
         Column("username", VARCHAR(30), nullable=False),
-        Column("email", VARCHAR(254), nullable=False),
-        Column("password", VARCHAR(30), nullable=False),
+        Column("email", VARCHAR(255), nullable=False),
+        Column("password", VARCHAR(255), nullable=False),
         Column("created_at", TIMESTAMP, server_default=func.now(), nullable=False),
         Column("updated_at", TIMESTAMP),
     )
